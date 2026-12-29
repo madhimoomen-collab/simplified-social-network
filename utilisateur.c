@@ -30,6 +30,24 @@ Utilisateur *rechercher_utilisateur(Utilisateur *racine, int id)
     return *trouver_lien(&racine, id);
 }
 
+/* Retire un ID des listes de tous les utilisateurs */
+static void purger_id(Utilisateur *racine, int id)
+{
+    if (racine == NULL)
+        return;
+    liste_retirer(&racine->amis, id);
+    liste_retirer(&racine->abonnements, id);
+    purger_id(racine->gauche, id);
+    purger_id(racine->droite, id);
+}
+
+static void liberer_utilisateur(Utilisateur *u)
+{
+    liste_liberer(u->amis);
+    liste_liberer(u->abonnements);
+    free(u);
+}
+
 int supprimer_utilisateur(Utilisateur **racine, int id)
 {
     Utilisateur **lien = trouver_lien(racine, id);
@@ -52,8 +70,71 @@ int supprimer_utilisateur(Utilisateur **racine, int id)
         succ->droite = cible->droite;
         *lien = succ;
     }
-    free(cible);
+    liberer_utilisateur(cible);
+    purger_id(*racine, id);
     return 1;
+}
+
+/* L'amitié est réciproque : on met à jour les deux listes */
+int ajouter_ami(Utilisateur *racine, int id1, int id2)
+{
+    Utilisateur *a = rechercher_utilisateur(racine, id1);
+    Utilisateur *b = rechercher_utilisateur(racine, id2);
+    if (a == NULL || b == NULL || a == b || !liste_ajouter(&a->amis, id2))
+        return 0;
+    if (!liste_ajouter(&b->amis, id1)) {
+        liste_retirer(&a->amis, id2);
+        return 0;
+    }
+    return 1;
+}
+
+int retirer_ami(Utilisateur *racine, int id1, int id2)
+{
+    Utilisateur *a = rechercher_utilisateur(racine, id1);
+    Utilisateur *b = rechercher_utilisateur(racine, id2);
+    if (a == NULL || b == NULL || !liste_retirer(&a->amis, id2))
+        return 0;
+    liste_retirer(&b->amis, id1);
+    return 1;
+}
+
+/* L'abonnement est à sens unique */
+int sabonner(Utilisateur *racine, int id, int cible)
+{
+    Utilisateur *u = rechercher_utilisateur(racine, id);
+    if (u == NULL || id == cible || rechercher_utilisateur(racine, cible) == NULL)
+        return 0;
+    return liste_ajouter(&u->abonnements, cible);
+}
+
+int se_desabonner(Utilisateur *racine, int id, int cible)
+{
+    Utilisateur *u = rechercher_utilisateur(racine, id);
+    return u != NULL && liste_retirer(&u->abonnements, cible);
+}
+
+static void afficher_liste(Utilisateur *racine, const char *titre, const Noeud *n)
+{
+    printf("%s :\n", titre);
+    if (n == NULL)
+        printf("  (aucun)\n");
+    for (; n != NULL; n = n->suivant) {
+        Utilisateur *u = rechercher_utilisateur(racine, n->id);
+        if (u != NULL)
+            printf("  [%d] %s\n", u->id, u->nom);
+    }
+}
+
+void afficher_relations(Utilisateur *racine, int id)
+{
+    Utilisateur *u = rechercher_utilisateur(racine, id);
+    if (u == NULL) {
+        printf("Introuvable.\n");
+        return;
+    }
+    afficher_liste(racine, "Amis", u->amis);
+    afficher_liste(racine, "Abonnements", u->abonnements);
 }
 
 void afficher_utilisateurs(const Utilisateur *racine)
@@ -71,5 +152,5 @@ void liberer_arbre(Utilisateur *racine)
         return;
     liberer_arbre(racine->gauche);
     liberer_arbre(racine->droite);
-    free(racine);
+    liberer_utilisateur(racine);
 }

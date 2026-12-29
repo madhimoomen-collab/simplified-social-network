@@ -27,11 +27,12 @@ static int lire_entier(const char *message, int *valeur)
 int main(void)
 {
     Utilisateur *racine = NULL;
-    int choix, id;
+    int choix, id, autre;
     char nom[TAILLE_NOM];
 
     for (;;) {
-        printf("\n1. Ajouter  2. Rechercher  3. Supprimer  4. Afficher  0. Quitter\n");
+        printf("\n1. Ajouter  2. Rechercher  3. Supprimer  4. Afficher  0. Quitter\n"
+               "5. Ajouter ami  6. Retirer ami  7. S'abonner  8. Se désabonner  9. Relations\n");
         if (!lire_entier("Choix : ", &choix) || choix == 0)
             break;
 
@@ -39,7 +40,7 @@ int main(void)
             afficher_utilisateurs(racine);
             continue;
         }
-        if (choix < 1 || choix > 3) {
+        if (choix < 1 || choix > 9) {
             printf("Choix inconnu.\n");
             continue;
         }
@@ -56,6 +57,16 @@ int main(void)
                 printf("Trouvé : %s\n", u->nom);
             else
                 printf("Introuvable.\n");
+        } else if (choix == 9) {
+            afficher_relations(racine, id);
+        } else if (choix >= 5) {
+            if (!lire_entier("Autre ID : ", &autre))
+                break;
+            int ok = choix == 5 ? ajouter_ami(racine, id, autre)
+                   : choix == 6 ? retirer_ami(racine, id, autre)
+                   : choix == 7 ? sabonner(racine, id, autre)
+                   : se_desabonner(racine, id, autre);
+            printf(ok ? "OK.\n" : "Échec : vérifiez les IDs et la relation.\n");
         } else {
             printf(supprimer_utilisateur(&racine, id) ? "Supprimé.\n" : "Introuvable.\n");
         }
