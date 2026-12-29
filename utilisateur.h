@@ -2,6 +2,7 @@
 #define UTILISATEUR_H
 
 #include "liste.h"
+#include "publication.h"
 
 #define TAILLE_NOM 50
 
@@ -10,6 +11,7 @@ typedef struct Utilisateur {
     char nom[TAILLE_NOM];
     Noeud *amis;
     Noeud *abonnements;
+    Publication *publications;
     struct Utilisateur *gauche;
     struct Utilisateur *droite;
 } Utilisateur;

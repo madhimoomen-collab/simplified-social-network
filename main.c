@@ -29,10 +29,12 @@ int main(void)
     Utilisateur *racine = NULL;
     int choix, id, autre;
     char nom[TAILLE_NOM];
+    char message[TAILLE_MESSAGE];
 
     for (;;) {
         printf("\n1. Ajouter  2. Rechercher  3. Supprimer  4. Afficher  0. Quitter\n"
-               "5. Ajouter ami  6. Retirer ami  7. S'abonner  8. Se désabonner  9. Relations\n");
+               "5. Ajouter ami  6. Retirer ami  7. S'abonner  8. Se désabonner  9. Relations\n"
+               "10. Publier  11. Ses publications  12. Fil d'actualité\n");
         if (!lire_entier("Choix : ", &choix) || choix == 0)
             break;
 
@@ -40,7 +42,7 @@ int main(void)
             afficher_utilisateurs(racine);
             continue;
         }
-        if (choix < 1 || choix > 9) {
+        if (choix < 1 || choix > 12) {
             printf("Choix inconnu.\n");
             continue;
         }
@@ -59,6 +61,14 @@ int main(void)
                 printf("Introuvable.\n");
         } else if (choix == 9) {
             afficher_relations(racine, id);
+        } else if (choix == 10) {
+            if (!lire_ligne("Message : ", message, sizeof message))
+                break;
+            printf(publier(racine, id, message) ? "Publié.\n" : "Échec : ID inconnu ou message vide.\n");
+        } else if (choix == 11) {
+            afficher_publications(racine, id);
+        } else if (choix == 12) {
+            afficher_fil(racine, id);
         } else if (choix >= 5) {
             if (!lire_entier("Autre ID : ", &autre))
                 break;

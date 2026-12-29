@@ -45,6 +45,7 @@ static void liberer_utilisateur(Utilisateur *u)
 {
     liste_liberer(u->amis);
     liste_liberer(u->abonnements);
+    liberer_publications(u->publications);
     free(u);
 }
 
