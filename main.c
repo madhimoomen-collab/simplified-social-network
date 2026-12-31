@@ -2,6 +2,11 @@
 #include <string.h>
 #include "utilisateur.h"
 #include "fichiers.h"
+#include "suggestions.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 static int lire_ligne(const char *message, char *buf, int taille)
 {
@@ -32,6 +37,9 @@ static int lire_entier(const char *message, int *valeur)
 
 int main(void)
 {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);   /* affichage correct des accents */
+#endif
     Utilisateur *racine = NULL;
     int choix, id, autre;
     char nom[TAILLE_NOM];
@@ -42,7 +50,7 @@ int main(void)
     for (;;) {
         printf("\n1. Ajouter  2. Rechercher  3. Supprimer  4. Afficher  0. Quitter\n"
                "5. Ajouter ami  6. Retirer ami  7. S'abonner  8. Se désabonner  9. Relations\n"
-               "10. Publier  11. Ses publications  12. Fil d'actualité\n");
+               "10. Publier  11. Ses publications  12. Fil d'actualité  13. Suggestions d'amis\n");
         if (!lire_entier("Choix : ", &choix) || choix == 0)
             break;
 
@@ -50,7 +58,7 @@ int main(void)
             afficher_utilisateurs(racine);
             continue;
         }
-        if (choix < 1 || choix > 12) {
+        if (choix < 1 || choix > 13) {
             printf("Choix inconnu.\n");
             continue;
         }
@@ -77,6 +85,8 @@ int main(void)
             afficher_publications(racine, id);
         } else if (choix == 12) {
             afficher_fil(racine, id);
+        } else if (choix == 13) {
+            afficher_suggestions(racine, id);
         } else if (choix >= 5) {
             if (!lire_entier("Autre ID : ", &autre))
                 break;
