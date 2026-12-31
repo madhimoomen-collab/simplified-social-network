@@ -1,1 +1,6 @@
 *.exe
+
+*.bin
+*.tmp
+relations.txt
+publications.txt

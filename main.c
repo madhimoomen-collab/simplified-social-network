@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "utilisateur.h"
+#include "fichiers.h"
 
 static int lire_ligne(const char *message, char *buf, int taille)
 {
@@ -8,6 +9,11 @@ static int lire_ligne(const char *message, char *buf, int taille)
     fflush(stdout);
     if (fgets(buf, taille, stdin) == NULL)
         return 0;
+    if (strchr(buf, '\n') == NULL) {
+        int c;   /* ligne trop longue : on jette le reste */
+        while ((c = getchar()) != '\n' && c != EOF)
+            ;
+    }
     buf[strcspn(buf, "\r\n")] = '\0';
     return 1;
 }
@@ -30,6 +36,8 @@ int main(void)
     int choix, id, autre;
     char nom[TAILLE_NOM];
     char message[TAILLE_MESSAGE];
+
+    charger_tout(&racine);
 
     for (;;) {
         printf("\n1. Ajouter  2. Rechercher  3. Supprimer  4. Afficher  0. Quitter\n"
@@ -80,6 +88,11 @@ int main(void)
         } else {
             printf(supprimer_utilisateur(&racine, id) ? "Supprimé.\n" : "Introuvable.\n");
         }
+
+        /* Sauvegarde automatique après une action qui peut modifier les données */
+        if ((choix == 1 || choix == 3 || (choix >= 5 && choix <= 8) || choix == 10)
+            && !sauvegarder_tout(racine))
+            printf("Attention : la sauvegarde a échoué.\n");
     }
 
     liberer_arbre(racine);
